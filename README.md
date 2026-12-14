@@ -41,6 +41,23 @@
 | 评价与复核 | [evaluation.md](docs/evaluation.md) | 系统级评价指标、复现实验和引用检查 |
 | 阅读路线 | [reading-plan.md](docs/reading-plan.md) | 半天、一周和一个月三种读法 |
 
+## 个人 Codex 技能
+
+仓库中的 [skills/orchard-scouting-analysis](skills/orchard-scouting-analysis/SKILL.md) 是可安装到个人 Codex 技能目录的完整分析技能，覆盖：
+
+- 数据清单、质量检查、预处理和数据划分。
+- 探索性数据分析、数据泄漏检查和可视化。
+- 导航、建图、感知、三维表型、产量和健康分析。
+- 方法评价、证据表、研究结论和可复现报告。
+
+安装时可将整个 `skills/orchard-scouting-analysis` 目录复制到：
+
+```text
+~/.codex/skills/orchard-scouting-analysis
+```
+
+之后可在新任务中通过 `$orchard-scouting-analysis` 显式调用。
+
 ## 机器可读清单
 
 [data/literature.csv](data/literature.csv) 包含 23 条记录，可按 `priority`、`stage`、`year`、`type` 排序，并可直接导入表格软件。
