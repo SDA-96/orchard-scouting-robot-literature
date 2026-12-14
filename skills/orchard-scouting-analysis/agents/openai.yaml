@@ -1,4 +1,4 @@
 interface:
   display_name: "果园巡天机器人分析"
-  short_description: "覆盖预处理、EDA、可视化与研究结论的果园巡检机器人分析技能"
-  default_prompt: "使用 $orchard-scouting-analysis 为我的果园巡天机器人项目完成从数据预处理到研究结论的分析。"
+  short_description: "覆盖数据、分析、可视化、结论与长期研究记录的巡检机器人技能"
+  default_prompt: "使用 $orchard-scouting-analysis 为我的果园巡天机器人项目建立可长期记录的研究工作流。"

@@ -1,6 +1,6 @@
 ---
 name: orchard-scouting-analysis
-description: "Plan, implement, review, or explain end-to-end analysis workflows for ground-based orchard scouting/survey robots, including data quality checks, preprocessing, exploratory data analysis, visualization, navigation and mapping, perception, 3D phenotyping, yield and tree-health analysis, field evaluation, and evidence-based conclusions. Use for orchard inspection, monitoring, survey, or phenotyping robot projects; exclude generic agricultural robotics when orchard monitoring is not central."
+description: "Plan, implement, review, record, or resume end-to-end analysis workflows for ground-based orchard scouting/survey robots, including persistent research logs, data quality checks, preprocessing, exploratory data analysis, visualization, navigation and mapping, perception, 3D phenotyping, yield and tree-health analysis, field evaluation, and evidence-based conclusions. Use for orchard inspection, monitoring, survey, or phenotyping robot projects; exclude generic agricultural robotics when orchard monitoring is not central."
 ---
 
 # 果园巡天机器人分析
@@ -33,6 +33,7 @@ description: "Plan, implement, review, or explain end-to-end analysis workflows 
 8. **农艺分析**：可见计数、遮挡校正、树级聚合、产量/健康等级和地图输出。
 9. **可视化与结论**：保存计算表和图，按证据层级形成描述性、比较性或泛化性结论。
 10. **评价与验证**：模块指标、系统指标、跨果园/季节测试和失败案例分析。
+11. **研究记忆**：把规格、计划、约束、状态、实验、结果、决策和下一步持续写入项目内记录。
 
 实施时优先建立最小闭环：原始数据 → 清洗后的数据清单 → 可检查的中间结果 → 单树聚合 → 指标与图 → 证据表 → 结论。先使用简单基线跑通数据契约，再引入更强模型或传感器融合。
 
@@ -46,6 +47,8 @@ description: "Plan, implement, review, or explain end-to-end analysis workflows 
 - 文献综述用于框架和证据，原始论文用于方法与复现；不要虚构数字、结论或 DOI。
 - 任何研究结论都必须能追溯到实际输入数据、明确的方法、固定的评价口径和可复核的结果文件。缺少其中任一项时，只能提出假设、探索性观察或下一步验证计划。
 - 文献中的性能数字只能作为已发表方法的背景证据，不能替代当前项目在自身测试集上的结果。
+- 会话历史不是研究状态的唯一来源。恢复项目时先读取持久化规格、计划、研究索引和最近记录。
+- 记录研究历史时追加新记录，不覆盖旧记录；被新证据替代的结论标记为 `superseded`。
 
 ## 按需读取资源
 
@@ -53,8 +56,10 @@ description: "Plan, implement, review, or explain end-to-end analysis workflows 
 - 执行数据预处理、数据探索、制作分析图表或撰写数据审计报告时，读取 [references/data-analysis.md](references/data-analysis.md)。
 - 需要选文献、写综述、论证方法或制作开题材料时，读取 [references/literature.md](references/literature.md)。
 - 设计实验、数据划分、指标或审阅结果时，读取 [references/evaluation.md](references/evaluation.md)。
+- 开始新研究、追加实验/结果/决策、恢复长期项目或总结研究进展时，读取 [references/research-log.md](references/research-log.md)。
 - 用户需要可填写的新项目计划时，复制并调整 [assets/analysis-plan-template.md](assets/analysis-plan-template.md)。
 - 用户需要从结果形成研究结论或撰写分析报告时，复制并调整 [assets/analysis-report-template.md](assets/analysis-report-template.md)。
+- 用户需要手动填写单条研究记录时，复制并调整 [assets/research-record-template.md](assets/research-record-template.md)。
 
 ## 交付形态
 
@@ -62,5 +67,6 @@ description: "Plan, implement, review, or explain end-to-end analysis workflows 
 - 实现请求：先检查现有项目，再实现最小闭环；提供可运行代码、配置、清洗日志、图表底表和验证结果。
 - 评审请求：按证据逐项指出数据泄漏、标定缺失、错误指标、不可复现设置和过度结论。
 - 写作请求：先形成证据表，再组织论文/报告；区分数据观察、方法结果、文献证据、推断和未验证假设。
+- 记录请求：先读取已有研究索引和相邻记录，再调用 [scripts/research_log.py](scripts/research_log.py) 追加结构化记录；不要覆盖历史或编造缺失结果。
 
-完成前检查：输入、输出、坐标系统、时间同步、数据划分、预处理版本、图表底表、评价指标、证据来源和失败案例是否都能被复现者找到。
+完成前检查：输入、输出、坐标系统、时间同步、数据划分、预处理版本、图表底表、评价指标、证据来源、研究记录和失败案例是否都能被复现者找到。
