@@ -1,6 +1,6 @@
 ---
 name: orchard-scouting-analysis
-description: "Plan, implement, review, record, or resume end-to-end analysis workflows for ground-based orchard scouting/survey robots, including persistent research logs, data quality checks, preprocessing, exploratory data analysis, visualization, navigation and mapping, perception, 3D phenotyping, yield and tree-health analysis, field evaluation, and evidence-based conclusions. Use for orchard inspection, monitoring, survey, or phenotyping robot projects; exclude generic agricultural robotics when orchard monitoring is not central."
+description: "Plan, implement, review, record, or resume end-to-end analysis workflows for ground-based orchard scouting/survey robots, including a local-first literature archive, persistent research logs, data quality checks, preprocessing, exploratory data analysis, visualization, navigation and mapping, perception, 3D phenotyping, yield and tree-health analysis, field evaluation, and evidence-based conclusions. Use for orchard inspection, monitoring, survey, or phenotyping robot projects; exclude generic agricultural robotics when orchard monitoring is not central."
 ---
 
 # 果园巡天机器人分析
@@ -49,12 +49,14 @@ description: "Plan, implement, review, record, or resume end-to-end analysis wor
 - 文献中的性能数字只能作为已发表方法的背景证据，不能替代当前项目在自身测试集上的结果。
 - 会话历史不是研究状态的唯一来源。恢复项目时先读取持久化规格、计划、研究索引和最近记录。
 - 记录研究历史时追加新记录，不覆盖旧记录；被新证据替代的结论标记为 `superseded`。
+- 文献库以本地目录为正式主库；先完成本地查重、保存和校验，再同步 GitHub。未确认远端提交时不得声称两边都已保存。
 
 ## 按需读取资源
 
 - 制定完整方案、设计代码模块或拆解研究任务时，读取 [references/workflow.md](references/workflow.md)。
 - 执行数据预处理、数据探索、制作分析图表或撰写数据审计报告时，读取 [references/data-analysis.md](references/data-analysis.md)。
 - 需要选文献、写综述、论证方法或制作开题材料时，读取 [references/literature.md](references/literature.md)。
+- 添加、更正、查重或同步后续文献时，读取 [references/literature-management.md](references/literature-management.md)。
 - 设计实验、数据划分、指标或审阅结果时，读取 [references/evaluation.md](references/evaluation.md)。
 - 开始新研究、追加实验/结果/决策、恢复长期项目或总结研究进展时，读取 [references/research-log.md](references/research-log.md)。
 - 用户需要可填写的新项目计划时，复制并调整 [assets/analysis-plan-template.md](assets/analysis-plan-template.md)。
@@ -68,5 +70,6 @@ description: "Plan, implement, review, record, or resume end-to-end analysis wor
 - 评审请求：按证据逐项指出数据泄漏、标定缺失、错误指标、不可复现设置和过度结论。
 - 写作请求：先形成证据表，再组织论文/报告；区分数据观察、方法结果、文献证据、推断和未验证假设。
 - 记录请求：先读取已有研究索引和相邻记录，再调用 [scripts/research_log.py](scripts/research_log.py) 追加结构化记录；不要覆盖历史或编造缺失结果。
+- 文献入库请求：先核对来源，再调用 [scripts/literature_index.py](scripts/literature_index.py) 写入本地主库；随后更新专题笔记。只有用户要求或既有同步约定存在时才更新 GitHub。
 
 完成前检查：输入、输出、坐标系统、时间同步、数据划分、预处理版本、图表底表、评价指标、证据来源、研究记录和失败案例是否都能被复现者找到。

@@ -41,6 +41,18 @@
 | 评价与复核 | [evaluation.md](docs/evaluation.md) | 系统级评价指标、复现实验和引用检查 |
 | 阅读路线 | [reading-plan.md](docs/reading-plan.md) | 半天、一周和一个月三种读法 |
 
+## 本地主库与 GitHub 镜像
+
+固定的本地主库：
+
+```text
+C:\Users\116机房教师端\Documents\Codex\orchard-scouting-robot-literature
+```
+
+GitHub 仓库作为镜像。后续新增文献时，应先核对来源，再写入本地 `data/literature.csv` 和对应专题页面；只有本地写入与校验成功后，才同步 GitHub。
+
+本地文献记录可通过个人技能中的 `scripts/literature_index.py` 查重、校验和追加。无法确认的元数据不得猜测。
+
 ## 个人 Codex 技能
 
 仓库中的 [skills/orchard-scouting-analysis](skills/orchard-scouting-analysis/SKILL.md) 是可安装到个人 Codex 技能目录的完整分析技能，覆盖：
@@ -50,6 +62,7 @@
 - 导航、建图、感知、三维表型、产量和健康分析。
 - 方法评价、证据表、研究结论和可复现报告。
 - 长期研究记忆、实验记录、结果记录、技术决策和下一步跟踪。
+- 本地优先的文献入库、DOI 查重和 GitHub 镜像同步规范。
 
 技能内含一个无第三方依赖的研究日志脚本。初始化后会在具体研究项目中建立 `research/` 目录，包括人可阅读的 `INDEX.md`、结构化事件源 `research-log.jsonl`，以及实验、决策、文献、数据和笔记记录。
 
