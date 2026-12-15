@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="基于 MinneApple 168 图公开边界框子集的 AI4S 数据分析报告：数据审计、目标尺寸分布、实例密度与交互式可视化。">
+  <meta name="theme-color" content="#173b2c">
+  <title>果园苹果检测数据审计｜AI4S 工作流与数据分析项目</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="返回页面顶部">
+        <span class="brand-mark" aria-hidden="true">●</span>
+        <span>果园巡天机器人 · AI4S 项目</span>
+      </a>
+      <nav class="main-nav" aria-label="页面导航">
+        <a href="#findings">核心发现</a>
+        <a href="#dashboard">交互图表</a>
+        <a href="#density">密度分析</a>
+        <a href="#images">图像检索</a>
+        <a href="#methods">方法与复现</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> AI4S 工作流与数据分析项目</p>
+          <h1>果园里的苹果，<br>在图像中到底有多小？</h1>
+          <p class="hero-lead">
+            我们调用仓库内自建的 <strong>orchard-scouting-analysis</strong> 分析技能，对 MinneApple 公开边界框子集中的
+            <strong id="hero-images">168</strong> 张图像、<strong id="hero-boxes">7,791</strong> 个果实框进行了数据审计、定量统计与交互可视化。
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#dashboard">查看交互图表</a>
+            <a class="button button-secondary" href="#methods">查看方法与复现</a>
+          </div>
+          <div class="hero-tags" aria-label="项目标签">
+            <span>真实公开数据</span>
+            <span>零第三方依赖复现</span>
+            <span>保留原始标注与限制</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="核心数字概览">
+          <div class="hero-card-head">
+            <span class="status-pill">已完成审计</span>
+            <span class="mono">1280 × 720 px</span>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <span class="metric-label">平均每图实例数</span>
+              <strong id="stat-mean">46.4</strong>
+              <small>中位数 41.5</small>
+            </div>
+            <div>
+              <span class="metric-label">图像宽高比</span>
+              <strong>16:9</strong>
+              <small>固定分辨率</small>
+            </div>
+            <div>
+              <span class="metric-label">小目标占比</span>
+              <strong id="stat-small-share">74.7%</strong>
+              <small>面积 &lt; 32×32 px²</small>
+            </div>
+            <div>
+              <span class="metric-label">平均框面积占比</span>
+              <strong id="stat-area-ratio">0.085%</strong>
+              <small>相对整张图像</small>
+            </div>
+          </div>
+          <div class="hero-card-foot">
+            <span>数据版本</span>
+            <code>MinneApple · 168 图子集</code>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="findings">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">01 · 结论先行</p>
+          <h2>三个可被数据直接支撑的发现</h2>
+          <p>以下结论只针对本仓库使用的 168 张图像边界框子集；论文全量数据的结果仅作为背景对照。</p>
+        </div>
+
+        <div class="finding-grid">
+          <article class="finding-card">
+            <span class="finding-index">01</span>
+            <h3>高密度与右偏分布</h3>
+            <p>
+              每图实例数均值 <strong id="finding-mean">46.4</strong>，中位数 <strong id="finding-median">41.5</strong>，
+              范围 <strong id="finding-range">1–121</strong>。均值高于中位数，说明分布向右偏，少数高密度图像拉高了平均值。
+            </p>
+            <div class="mini-stat-row">
+              <span>P95：<strong id="finding-p95">108.7</strong></span>
+              <span>标准差：<strong id="finding-std">31.4</strong></span>
+            </div>
+          </article>
+
+          <article class="finding-card finding-card-accent">
+            <span class="finding-index">02</span>
+            <h3>极小目标占绝对主导</h3>
+            <p>
+              <strong id="finding-small">74.7%</strong> 的果实框面积小于 1024 px²（32×32），
+              <strong id="finding-50">99.4%</strong> 小于 2500 px²（50×50）。平均框面积为
+              <strong id="finding-area">782.2</strong> px²，仅占整张图像约 <strong id="finding-ratio">0.0849%</strong>。
+            </p>
+            <div class="mini-stat-row">
+              <span>中位宽度：<strong id="finding-median-w">27</strong> px</span>
+              <span>中位高度：<strong id="finding-median-h">26</strong> px</span>
+            </div>
+          </article>
+
+          <article class="finding-card">
+            <span class="finding-index">03</span>
+            <h3>密度与平均框大小无明显单调关系</h3>
+            <p>
+              在图像层面比较“实例数”与“单图平均框面积”，Spearman 相关系数约为
+              <strong id="finding-rho">0.025</strong>，Pearson 相关系数约为 <strong id="finding-pearson">-0.017</strong>。
+              该子集中高密度图像并不必然对应更小的平均框；这只是描述性观察，不代表因果关系。
+            </p>
+            <div class="mini-stat-row">
+              <span>样本：168 张图像</span>
+              <span>单位：图像</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="callout callout-green">
+          <div class="callout-icon" aria-hidden="true">i</div>
+          <div>
+            <strong>对果园巡检机器人的含义</strong>
+            <p>
+              在 1280×720 画面中，目标往往只有二十多个像素宽。实际部署时，直接大幅缩放输入、只使用低分辨率特征或忽略小目标召回，都会给后续计数和产量估计带来风险。本分析只验证了数据尺度特征，尚未训练检测模型，因此不对具体模型精度作结论。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="dashboard">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">02 · 交互式探索</p>
+          <h2>分布图与面积阈值筛选</h2>
+          <p>切换指标查看分布，拖动阈值观察小目标在全部边界框中的占比。所有图表均由 <code>window.ORCHARD_RESULTS</code> 本地数据直接绘制，不依赖外部 CDN。</p>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel panel-chart">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow">分布直方图</p>
+                <h3 id="histogram-title">每图实例数</h3>
+              </div>
+              <div class="tab-group" id="histogram-tabs" role="tablist" aria-label="选择分布指标">
+                <button type="button" role="tab" aria-selected="true" data-metric="instances">实例数</button>
+                <button type="button" role="tab" aria-selected="false" data-metric="width_px">框宽度</button>
+                <button type="button" role="tab" aria-selected="false" data-metric="height_px">框高度</button>
+                <button type="button" role="tab" aria-selected="false" data-metric="area_px2">框面积</button>
+              </div>
+            </div>
+            <p class="chart-meta" id="histogram-meta"></p>
+            <div class="chart-wrap" id="histogram-chart" aria-live="polite"></div>
+            <details class="data-details">
+              <summary>查看当前分布底表</summary>
+              <div id="histogram-table"></div>
+            </details>
+          </article>
+
+          <article class="panel panel-filter" id="threshold-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow">交互筛选器</p>
+                <h3>按面积阈值筛选边界框</h3>
+              </div>
+              <span class="pill-muted">保留面积 ≥ 阈值</span>
+            </div>
+            <div class="threshold-readout">
+              <span>当前阈值</span>
+              <strong id="threshold-value">0 px²</strong>
+            </div>
+            <input type="range" id="threshold-slider" min="0" max="5000" step="1" value="0" aria-label="按最小面积筛选边界框">
+            <div class="threshold-presets" aria-label="常用面积阈值">
+              <button type="button" data-threshold="0" class="preset active">全部</button>
+              <button type="button" data-threshold="1024" class="preset">32×32 以上</button>
+              <button type="button" data-threshold="1600" class="preset">40×40 以上</button>
+              <button type="button" data-threshold="2500" class="preset">50×50 以上</button>
+            </div>
+            <div class="filter-stats">
+              <div>
+                <span>保留框数</span>
+                <strong id="threshold-kept">7,791</strong>
+                <small id="threshold-kept-share">100.0%</small>
+              </div>
+              <div>
+                <span>被筛除框数</span>
+                <strong id="threshold-removed">0</strong>
+                <small id="threshold-removed-share">0.0%</small>
+              </div>
+            </div>
+            <div class="stacked-bar" aria-hidden="true">
+              <div class="stacked-kept" id="threshold-kept-bar"></div>
+              <div class="stacked-removed" id="threshold-removed-bar"></div>
+            </div>
+            <p class="filter-note" id="threshold-caption">
+              当前展示全部 7,791 个边界框。拖动滑块可观察极小目标在不同面积门槛下的占比变化。
+            </p>
+            <div class="size-class-list" id="size-class-list"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="density">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">03 · 进一步探索</p>
+          <h2>图像越拥挤，果实框就越小吗？</h2>
+          <p>以 168 张图像为观测单位，比较每图实例数与单图平均框面积。按实例数排序后等分为低、中、高密度三组，每组 56 张图像。</p>
+        </div>
+
+        <div class="density-grid">
+          <article class="panel panel-chart">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow">散点图 · 每点代表一张图像</p>
+                <h3>实例数 vs. 单图平均框面积</h3>
+              </div>
+              <div class="scatter-legend" aria-label="密度分组图例">
+                <span><i class="dot low"></i>低密度</span>
+                <span><i class="dot mid"></i>中密度</span>
+                <span><i class="dot high"></i>高密度</span>
+              </div>
+            </div>
+            <p class="chart-meta" id="scatter-meta"></p>
+            <div class="chart-wrap" id="scatter-chart" aria-live="polite"></div>
+          </article>
+
+          <aside class="panel density-summary">
+            <p class="panel-eyebrow">相关性摘要</p>
+            <h3>几乎为零的线性与单调关联</h3>
+            <div class="correlation-cards">
+              <div>
+                <span>Spearman ρ</span>
+                <strong id="density-spearman">0.025</strong>
+                <small>秩相关</small>
+              </div>
+              <div>
+                <span>Pearson r</span>
+                <strong id="density-pearson">-0.017</strong>
+                <small>线性相关</small>
+              </div>
+            </div>
+            <p class="small-note">
+              绝对值远小于 0.3，且散点在各密度区间广泛重叠。可以描述为“在该子集中未观察到明显单调关系”，不能据此推断全量数据或因果关系。
+            </p>
+            <div class="table-wrap compact">
+              <table>
+                <thead>
+                  <tr>
+                    <th>密度分组</th>
+                    <th>实例数范围</th>
+                    <th>组内平均框面积</th>
+                  </tr>
+                </thead>
+                <tbody id="density-table-body"></tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="images">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">04 · 图像级核查</p>
+          <h2>哪几张图像实例最密集？</h2>
+          <p>排行榜和检索表来自 <code>analysis/tables/image_summary.csv</code> 的同一份底表，可输入文件名或切换排序方式。</p>
+        </div>
+
+        <div class="images-layout">
+          <aside class="panel top-images-panel">
+            <div class="panel-head">
+              <div>
+                <p class="panel-eyebrow">高密度图像</p>
+                <h3>实例数前 5</h3>
+              </div>
+            </div>
+            <ol class="top-image-list" id="top-image-list"></ol>
+            <p class="small-note">最高计数为 121，与论文全量数据所述“每图 1–120 个实例”上限存在 1 个实例差异，可能与子集和掩膜导出方式有关，报告已将其列为限制。</p>
+          </aside>
+
+          <div class="panel image-table-panel">
+            <div class="panel-head table-toolbar">
+              <div>
+                <p class="panel-eyebrow">全部图像</p>
+                <h3>图像级汇总表</h3>
+              </div>
+              <div class="table-controls">
+                <label class="search-field">
+                  <span class="sr-only">搜索图像文件名</span>
+                  <input type="search" id="image-search" placeholder="搜索图像文件名…">
+                </label>
+                <label class="select-field">
+                  <span class="sr-only">排序方式</span>
+                  <select id="image-sort" aria-label="排序方式">
+                    <option value="count_desc">实例数从高到低</option>
+                    <option value="count_asc">实例数从低到高</option>
+                    <option value="area_desc">平均框面积从高到低</option>
+                    <option value="area_asc">平均框面积从低到高</option>
+                    <option value="name_asc">文件名 A → Z</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <p class="table-status" id="image-table-count" aria-live="polite">显示 168 / 168 张图像</p>
+            <div class="table-wrap scrollable">
+              <table>
+                <thead>
+                  <tr>
+                    <th>图像文件名</th>
+                    <th class="num">实例数</th>
+                    <th class="num">平均框面积 (px²)</th>
+                    <th class="num">中位框面积 (px²)</th>
+                    <th class="num">最小 / 最大面积</th>
+                  </tr>
+                </thead>
+                <tbody id="image-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="comparison">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">05 · 与论文对照</p>
+          <h2>我们复现了什么，又没有复现什么？</h2>
+          <p>论文来源：Häni, Roy &amp; Isler (2020), <em>MinneApple: A Benchmark Dataset for Apple Detection and Segmentation</em>, IEEE RA-L, DOI <a href="https://doi.org/10.1109/LRA.2020.2965061" target="_blank" rel="noopener">10.1109/LRA.2020.2965061</a>。</p>
+        </div>
+
+        <div class="table-wrap comparison-table">
+          <table>
+            <thead>
+              <tr>
+                <th>项目</th>
+                <th>MinneApple 论文全量数据</th>
+                <th>本项目使用的 168 图子集</th>
+                <th>可比性说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>图像数量</td>
+                <td>1,000 张（670 训练 / 331 测试）</td>
+                <td><strong id="paper-subset-images">168</strong> 张</td>
+                <td>子集规模约为全量图像的 16.8%，不是完整测试集</td>
+              </tr>
+              <tr>
+                <td>边界框 / 实例数</td>
+                <td>超过 41,000（论文表格 41,325）</td>
+                <td><strong id="paper-subset-boxes">7,791</strong> 个</td>
+                <td>同一作物与任务，但样本范围不同</td>
+              </tr>
+              <tr>
+                <td>每图实例数</td>
+                <td>1–120，均值 41.2</td>
+                <td><strong id="paper-subset-range">1–121</strong>，均值 <strong id="paper-subset-mean">46.4</strong>，中位数 41.5</td>
+                <td>不能把子集均值当成论文全量数字的精确复现</td>
+              </tr>
+              <tr>
+                <td>典型目标尺寸</td>
+                <td>约 40×40 px，约占原图 0.17%</td>
+                <td>平均 <strong id="paper-subset-area-ratio">0.085%</strong> 原图面积，93.5% 的框小于 40×40</td>
+                <td>均支持“目标很小”的总体判断，但口径与子集不同</td>
+              </tr>
+              <tr>
+                <td>输出类型</td>
+                <td>检测、分割、计数基线</td>
+                <td>数据审计、描述统计与交互可视化</td>
+                <td>本项目未训练模型，不报告 mAP / AP 等检测指标</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="limitations-grid">
+          <article class="limitation-item">
+            <h3>样本范围限制</h3>
+            <p>数据来自第三方社区仓库从 168 张图像掩膜导出的边界框，不是论文全量 1,000 张图像，也不是论文完整 331 张测试集。</p>
+          </article>
+          <article class="limitation-item">
+            <h3>标注口径限制</h3>
+            <p>框跨度采用 <code>xmax − xmin</code> 与 <code>ymax − ymin</code>，未额外加 1 像素；该差异对整体结论影响很小，但需在复现时明确。</p>
+          </article>
+          <article class="limitation-item">
+            <h3>证据边界限制</h3>
+            <p>当前只有边界框坐标，没有原始 RGB 图像、遮挡、光照、树行或果园标识，无法评价检测模型或农艺产量表现。</p>
+          </article>
+          <article class="limitation-item">
+            <h3>外推限制</h3>
+            <p>单作物、子集数据、无独立外部验证，因此结论仅适用于本子集的尺度特征描述，不应外推到所有果园或跨季节场景。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="methods">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-kicker">06 · 方法、技能调用与复现</p>
+          <h2>从 SKILL 到结果的完整闭环</h2>
+          <p>本项目按仓库内自建 SKILL 的流程完成：先审计数据，再做探索性统计与图表，最后把结论和限制写回报告。每一步都保留了脚本、底表与记录。</p>
+        </div>
+
+        <div class="workflow-grid">
+          <article class="workflow-step">
+            <span>1</span>
+            <h3>需求定义</h3>
+            <p>明确问题：果园图像中的苹果目标尺寸与实例密度呈现什么分布？密度与目标大小是否相关？</p>
+          </article>
+          <article class="workflow-step">
+            <span>2</span>
+            <h3>数据审计</h3>
+            <p>读取 <code>gt.txt</code>，验证 5 字段格式、坐标范围、正宽高、重复记录与 SHA-256 校验值。</p>
+          </article>
+          <article class="workflow-step">
+            <span>3</span>
+            <h3>定量分析</h3>
+            <p>计算均值、中位数、分位数、标准差、bootstrap 均值置信区间、面积分层和图像级相关性。</p>
+          </article>
+          <article class="workflow-step">
+            <span>4</span>
+            <h3>可视化与发布</h3>
+            <p>生成可交互直方图、阈值筛选器、散点图与图像检索表，并随报告发布到 GitHub Pages。</p>
+          </article>
+        </div>
+
+        <div class="repro-grid">
+          <article class="panel">
+            <p class="panel-eyebrow">运行命令</p>
+            <h3>本地一键复现</h3>
+            <pre><code>python analysis/analyze_minneapple.py</code></pre>
+            <p>脚本仅使用 Python 标准库，默认读取 <code>analysis/data/minneapple_gt.txt</code>，并重写 <code>results.json</code>、<code>results-data.js</code> 及 <code>tables/</code> 下的汇总表。</p>
+            <div class="link-row">
+              <a href="https://github.com/SDA-96/orchard-scouting-robot-literature/blob/main/analysis/analyze_minneapple.py" target="_blank" rel="noopener">分析脚本</a>
+              <a href="https://github.com/SDA-96/orchard-scouting-robot-literature/blob/main/docs/ai4s-project-report.md" target="_blank" rel="noopener">完整报告</a>
+              <a href="https://github.com/SDA-96/orchard-scouting-robot-literature/blob/main/skills/orchard-scouting-analysis/SKILL.md" target="_blank" rel="noopener">自建 SKILL</a>
+              <a href="https://github.com/SDA-96/orchard-scouting-robot-literature/blob/main/research/INDEX.md" target="_blank" rel="noopener">研究调用记录</a>
+            </div>
+          </article>
+
+          <article class="panel">
+            <p class="panel-eyebrow">可下载产物</p>
+            <h3>数据与结果文件</h3>
+            <div class="artifact-list">
+              <a href="analysis/results.json"><span>results.json</span><small>完整结果与元数据</small></a>
+              <a href="analysis/results-data.js"><span>results-data.js</span><small>网页使用的数据脚本</small></a>
+              <a href="analysis/tables/box_metrics.csv"><span>box_metrics.csv</span><small>7,791 个框的派生指标</small></a>
+              <a href="analysis/tables/image_summary.csv"><span>image_summary.csv</span><small>168 张图像汇总</small></a>
+              <a href="analysis/tables/metric_summary.csv"><span>metric_summary.csv</span><small>描述统计汇总表</small></a>
+              <a href="analysis/data/SOURCE.md"><span>SOURCE.md</span><small>数据来源、哈希与使用边界</small></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="audit-strip" aria-label="数据质量检查摘要">
+          <div>
+            <span>输入记录</span>
+            <strong id="quality-valid">7,791</strong>
+          </div>
+          <div>
+            <span>覆盖图像</span>
+            <strong id="quality-images">168</strong>
+          </div>
+          <div>
+            <span>重复框</span>
+            <strong id="quality-duplicates">0</strong>
+          </div>
+          <div>
+            <span>越界框</span>
+            <strong id="quality-oob">0</strong>
+          </div>
+          <div>
+            <span>异常 / 排除</span>
+            <strong id="quality-excluded">0</strong>
+          </div>
+          <div class="audit-hash">
+            <span>SHA-256（前 16 位）</span>
+            <code id="quality-hash">A1769451AC8D768D</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section citation-section">
+      <div class="container citation-box">
+        <div>
+          <p class="section-kicker">引用与声明</p>
+          <h2>可复核、可追溯、不过度外推</h2>
+          <p>
+            本项目为课程作业 “AI4S 工作流与数据分析项目” 的成果。数据来源于公开 MinneApple 数据集及第三方边界框导出仓库；
+            报告中的每个数字均可在 <code>analysis/results.json</code> 与 <code>analysis/tables/</code> 中追溯。页面最后生成时间：<span id="generated-at">2026-12-15</span>。
+          </p>
+        </div>
+        <div class="citation-actions">
+          <a class="button button-primary" href="https://github.com/SDA-96/orchard-scouting-robot-literature" target="_blank" rel="noopener">打开 GitHub 仓库</a>
+          <a class="button button-secondary" href="#top">回到顶部</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>果园巡天机器人 · AI4S 工作流与数据分析项目</span>
+      <span>MinneApple 168 图边界框子集 · 仅用于课程学习与可复现分析</span>
+    </div>
+  </footer>
+
+  <div id="chart-tooltip" class="chart-tooltip" role="status" aria-hidden="true"></div>
+  <noscript>
+    <div class="noscript-note">交互图表需要启用 JavaScript；你仍可阅读页面中的文字结论、对照表，并查看仓库中的 results.json 与 CSV 底表。</div>
+  </noscript>
+
+  <script src="analysis/results-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

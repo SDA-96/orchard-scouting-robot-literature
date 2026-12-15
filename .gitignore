@@ -8,3 +8,7 @@ venv/
 .idea/
 .vscode/
 *.tmp
+
+# Local research and preview artifacts (not for publication)
+.research-src/
+.preview/

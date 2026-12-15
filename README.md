@@ -1,4 +1,24 @@
-# 果园巡天机器人分析工作流文献库
+# 果园巡天机器人分析工作流文献库与 AI4S 项目
+
+## AI4S 工作流与数据分析项目（第三次作业）
+
+- **在线交互报告（GitHub Pages）**：<https://sda-96.github.io/orchard-scouting-robot-literature/>
+- **完整分析报告**：[docs/ai4s-project-report.md](docs/ai4s-project-report.md)
+- **实际调用的自建技能**：[skills/orchard-scouting-analysis/SKILL.md](skills/orchard-scouting-analysis/SKILL.md)
+- **可复现分析脚本**：[analysis/analyze_minneapple.py](analysis/analyze_minneapple.py)
+- **数据来源与版本**：[analysis/data/SOURCE.md](analysis/data/SOURCE.md)
+- **完整结果与图表底表**：[analysis/results.json](analysis/results.json)、[analysis/tables/](analysis/tables/)
+- **实际调用与研究过程记录**：[research/INDEX.md](research/INDEX.md)
+
+本项目实际调用仓库内自建的 `orchard-scouting-analysis` 技能，对 MinneApple 公开的 168 图边界框子集（7,791 个果实框）完成数据质量审计、预处理、描述统计、目标面积分层、bootstrap 均值区间、密度相关性分析与交互可视化。分析脚本只使用 Python 标准库，一条命令即可重跑：
+
+```bash
+python analysis/analyze_minneapple.py
+```
+
+项目边界：当前数据是社区导出的 168 图子集，不是 MinneApple 论文全量 1,000 张图像；不包含原始 RGB 图像，未训练检测模型，因此不报告 AP/mAP 等模型性能。所有结论仅适用于该子集，限制与复现清单见完整报告。
+
+---
 
 面向地面果园巡检/巡天机器人的研究资料索引，覆盖机器人平台、自主导航、定位建图、多模态感知、三维表型、产量估计、树体健康和系统评价。
 

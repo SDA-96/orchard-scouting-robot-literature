@@ -1,0 +1,4 @@
+key,label,criterion,low_inclusive,high_exclusive,count,share
+small,小目标,area < 1024 px²（32×32）,0,1024,5820,0.7470157874470543
+medium,中等目标,1024 ≤ area < 9216 px²（32×32 至 96×96）,1024,9216,1971,0.25298421255294573
+large,大目标,area ≥ 9216 px²（96×96）,9216,,0,0.0
